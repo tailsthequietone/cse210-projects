@@ -53,6 +53,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Sandbox", "sandbox\Sandbox\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Person", "sandbox\Person\Person.csproj", "{CFE5E2F5-755F-4BE2-A0A9-8AFE36AAB0CA}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "FinalProject - Post Scopecreep", "FinalProject - Post Scopecreep", "{AF84911A-497C-98BF-E6CA-2B24BC5529DF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinalProject_postscopecreep", "final\FinalProject - Post Scopecreep\FinalProject_postscopecreep.csproj", "{78CDD928-E4F4-4580-8DBF-B825CB4158AD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -303,6 +307,18 @@ Global
 		{CFE5E2F5-755F-4BE2-A0A9-8AFE36AAB0CA}.Release|x64.Build.0 = Release|Any CPU
 		{CFE5E2F5-755F-4BE2-A0A9-8AFE36AAB0CA}.Release|x86.ActiveCfg = Release|Any CPU
 		{CFE5E2F5-755F-4BE2-A0A9-8AFE36AAB0CA}.Release|x86.Build.0 = Release|Any CPU
+		{78CDD928-E4F4-4580-8DBF-B825CB4158AD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{78CDD928-E4F4-4580-8DBF-B825CB4158AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{78CDD928-E4F4-4580-8DBF-B825CB4158AD}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{78CDD928-E4F4-4580-8DBF-B825CB4158AD}.Debug|x64.Build.0 = Debug|Any CPU
+		{78CDD928-E4F4-4580-8DBF-B825CB4158AD}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{78CDD928-E4F4-4580-8DBF-B825CB4158AD}.Debug|x86.Build.0 = Debug|Any CPU
+		{78CDD928-E4F4-4580-8DBF-B825CB4158AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{78CDD928-E4F4-4580-8DBF-B825CB4158AD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{78CDD928-E4F4-4580-8DBF-B825CB4158AD}.Release|x64.ActiveCfg = Release|Any CPU
+		{78CDD928-E4F4-4580-8DBF-B825CB4158AD}.Release|x64.Build.0 = Release|Any CPU
+		{78CDD928-E4F4-4580-8DBF-B825CB4158AD}.Release|x86.ActiveCfg = Release|Any CPU
+		{78CDD928-E4F4-4580-8DBF-B825CB4158AD}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -328,6 +344,8 @@ Global
 		{CE581B79-D008-42B5-A427-F06EC6F00A55} = {D3BA622E-FCA6-41E6-B200-7CBA93CCF9BD}
 		{80DC8317-35BE-4231-A364-4C264F67218C} = {9BD1CAC1-4326-4D59-9857-A733451B87EB}
 		{CFE5E2F5-755F-4BE2-A0A9-8AFE36AAB0CA} = {9BD1CAC1-4326-4D59-9857-A733451B87EB}
+		{AF84911A-497C-98BF-E6CA-2B24BC5529DF} = {EB42063E-FE89-4929-996A-DF32760EF200}
+		{78CDD928-E4F4-4580-8DBF-B825CB4158AD} = {AF84911A-497C-98BF-E6CA-2B24BC5529DF}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {19AF66DC-EAD7-4425-8965-A7DBC84E77B9}
