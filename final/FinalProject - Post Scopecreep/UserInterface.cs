@@ -7,21 +7,22 @@ public class UserInterface
     public void DisplayWelcome()
     {
         Console.WriteLine("=========================================");
-        Console.WriteLine("     Duplicate File & Music Finder       ");
+        Console.WriteLine("     Duplicate File & Media Organizer    ");
         Console.WriteLine("=========================================");
     }
 
     public int DisplayMainMenu()
     {
         Console.WriteLine("\nMain Menu:");
-        Console.WriteLine("  1. Scan a folder for duplicates & music");
+        Console.WriteLine("  1. Scan a folder for duplicates, music & photos");
         Console.WriteLine("  2. View flagged duplicate groups");
         Console.WriteLine("  3. Review and delete duplicates");
         Console.WriteLine("  4. Sort music files into album folders");
-        Console.WriteLine("  5. Suggest and delete empty sub-folders");
-        Console.WriteLine("  6. View session summary");
-        Console.WriteLine("  7. Quit");
-        Console.Write("\nSelect an option (1-7): ");
+        Console.WriteLine("  5. Sort photos into monthly folders");
+        Console.WriteLine("  6. Suggest and delete empty sub-folders");
+        Console.WriteLine("  7. View session summary");
+        Console.WriteLine("  8. Quit");
+        Console.Write("\nSelect an option (1-8): ");
 
         string input = Console.ReadLine()?.Trim() ?? "";
         return int.TryParse(input, out int choice) ? choice : -1;
@@ -40,7 +41,7 @@ public class UserInterface
         Console.WriteLine($"Found {duplicateGroupCount} duplicate group(s).");
         if (emptySubfolderCount > 0)
         {
-            Console.WriteLine($"Also detected {emptySubfolderCount} empty sub-folder(s) (see Option 5 to clean up).");
+            Console.WriteLine($"Also detected {emptySubfolderCount} empty sub-folder(s) (see Option 6 to clean up).");
         }
     }
 
@@ -199,11 +200,100 @@ public class UserInterface
             {
                 Console.WriteLine($"  {line}");
             }
-            Console.WriteLine("\nAlbum organization complete! Tip: Run Option 5 if you want to remove any newly emptied sub-folders.");
+            Console.WriteLine("\nAlbum organization complete! Tip: Run Option 6 if you want to remove any newly emptied sub-folders.");
         }
         else
         {
             Console.WriteLine("Album organization canceled.");
+        }
+    }
+
+   public void RunPhotoOrganization(List<FileItem> scannedFiles, string rootFolder, PhotoOrganizer photoOrganizer)
+    {
+        if (string.IsNullOrEmpty(rootFolder) || scannedFiles.Count == 0)
+        {
+            Console.WriteLine("\nPlease scan a folder first (Option 1).");
+            return;
+        }
+
+        int totalImages = photoOrganizer.CountImages(scannedFiles);
+        if (totalImages == 0)
+        {
+            Console.WriteLine("\nNo supported image files were found in the last scan.");
+            return;
+        }
+
+        Console.Write("\nIf a photo is missing EXIF 'Date Taken' metadata, fall back to its file modified date? (y/n): ");
+        string fallbackChoice = Console.ReadLine()?.Trim().ToLower() ?? "";
+        bool useFileDateFallback = (fallbackChoice == "y");
+
+        SortedDictionary<string, List<ImageFile>> plan = photoOrganizer.BuildPhotoPlan(
+            scannedFiles,
+            rootFolder,
+            useFileDateFallback,
+            out int exifCount,
+            out int fallbackCount,
+            out int noDateSkippedCount,
+            out int alreadySortedCount);
+
+        if (plan.Count == 0)
+        {
+            Console.WriteLine("\nNo photos need to be moved into monthly folders.");
+            if (alreadySortedCount > 0)
+            {
+                Console.WriteLine($"  - {alreadySortedCount} photo(s) are already in their matching monthly folder.");
+            }
+            if (noDateSkippedCount > 0)
+            {
+                Console.WriteLine($"  - {noDateSkippedCount} image(s) had no EXIF 'Date Taken' metadata and were skipped.");
+            }
+            return;
+        }
+
+        Console.WriteLine("\n--- Proposed Monthly Photo Organization ---");
+        int totalToMove = 0;
+
+        foreach (KeyValuePair<string, List<ImageFile>> entry in plan)
+        {
+            string folderName = entry.Key;
+            List<ImageFile> photos = entry.Value;
+            totalToMove += photos.Count;
+
+            Console.WriteLine($"\nFolder: {folderName}\\ — {photos.Count} photo(s)");
+            foreach (ImageFile photo in photos)
+            {
+                photo.TryGetEffectiveDate(useFileDateFallback, out DateTime date, out bool fromExif);
+                string sourceLabel = fromExif ? "EXIF" : "File Date";
+                Console.WriteLine($"  - {photo.GetFileName()} [{sourceLabel}: {date:yyyy-MM-dd}]");
+            }
+        }
+
+        Console.WriteLine($"\nDate sources: {exifCount} from EXIF metadata, {fallbackCount} from file modified date.");
+        if (alreadySortedCount > 0)
+        {
+            Console.WriteLine($"Note: {alreadySortedCount} photo(s) are already in their matching monthly folder.");
+        }
+        if (noDateSkippedCount > 0)
+        {
+            Console.WriteLine($"Note: {noDateSkippedCount} image(s) had no EXIF 'Date Taken' tag and will stay where they are.");
+        }
+
+        Console.Write($"\nMove {totalToMove} photo(s) into {plan.Count} monthly folder(s) inside \"{rootFolder}\"? (y/n): ");
+        string confirm = Console.ReadLine()?.Trim().ToLower() ?? "";
+
+        if (confirm == "y")
+        {
+            List<string> results = photoOrganizer.ExecutePhotoPlan(plan, rootFolder);
+            Console.WriteLine();
+            foreach (string line in results)
+            {
+                Console.WriteLine($"  {line}");
+            }
+            Console.WriteLine("\nPhoto organization complete! Tip: Run Option 6 if you want to remove any newly emptied sub-folders.");
+        }
+        else
+        {
+            Console.WriteLine("Photo organization canceled.");
         }
     }
 
@@ -283,14 +373,17 @@ public class UserInterface
     public void DisplaySessionStats(
         DeletionManager deletionManager,
         EmptyFolderCleaner folderCleaner,
-        AlbumOrganizer albumOrganizer)
+        AlbumOrganizer albumOrganizer,
+        PhotoOrganizer photoOrganizer)
     {
         Console.WriteLine("\n--- Session Summary ---");
-        Console.WriteLine($"Files deleted:         {deletionManager.GetFilesDeletedCount()}");
-        Console.WriteLine($"Space freed:           {deletionManager.GetFormattedSpaceFreed()}");
-        Console.WriteLine($"Empty folders deleted: {folderCleaner.GetFoldersDeletedCount()}");
-        Console.WriteLine($"Album folders created: {albumOrganizer.GetFoldersCreatedCount()}");
-        Console.WriteLine($"Songs sorted by album: {albumOrganizer.GetSongsMovedCount()}");
+        Console.WriteLine($"Files deleted:          {deletionManager.GetFilesDeletedCount()}");
+        Console.WriteLine($"Space freed:            {deletionManager.GetFormattedSpaceFreed()}");
+        Console.WriteLine($"Empty folders deleted:  {folderCleaner.GetFoldersDeletedCount()}");
+        Console.WriteLine($"Album folders created:  {albumOrganizer.GetFoldersCreatedCount()}");
+        Console.WriteLine($"Songs sorted by album:  {albumOrganizer.GetSongsMovedCount()}");
+        Console.WriteLine($"Photo folders created:  {photoOrganizer.GetFoldersCreatedCount()}");
+        Console.WriteLine($"Photos sorted by month: {photoOrganizer.GetPhotosMovedCount()}");
     }
 
     public void DisplayMessage(string message)

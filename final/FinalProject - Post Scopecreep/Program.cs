@@ -11,6 +11,7 @@ class Program
         DeletionManager deletionManager = new DeletionManager();
         EmptyFolderCleaner folderCleaner = new EmptyFolderCleaner();
         AlbumOrganizer albumOrganizer = new AlbumOrganizer();
+        PhotoOrganizer photoOrganizer = new PhotoOrganizer();
         UserInterface ui = new UserInterface();
 
         List<FileItem> scannedFiles = new List<FileItem>();
@@ -61,21 +62,25 @@ class Program
                     break;
 
                 case 5:
-                    ui.RunEmptyFolderCleanup(folderCleaner);
+                    ui.RunPhotoOrganization(scannedFiles, currentScanRoot, photoOrganizer);
                     break;
 
                 case 6:
-                    ui.DisplaySessionStats(deletionManager, folderCleaner, albumOrganizer);
+                    ui.RunEmptyFolderCleanup(folderCleaner);
                     break;
 
                 case 7:
-                    ui.DisplaySessionStats(deletionManager, folderCleaner, albumOrganizer);
+                    ui.DisplaySessionStats(deletionManager, folderCleaner, albumOrganizer, photoOrganizer);
+                    break;
+
+                case 8:
+                    ui.DisplaySessionStats(deletionManager, folderCleaner, albumOrganizer, photoOrganizer);
                     ui.DisplayMessage("Goodbye!");
                     running = false;
                     break;
 
                 default:
-                    ui.DisplayMessage("Invalid option. Please enter a number between 1 and 7.");
+                    ui.DisplayMessage("Invalid option. Please enter a number between 1 and 8.");
                     break;
             }
         }

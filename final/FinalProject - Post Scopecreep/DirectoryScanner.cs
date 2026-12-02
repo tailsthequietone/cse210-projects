@@ -5,14 +5,21 @@ using System.IO;
 public class DirectoryScanner
 {
     private readonly HashSet<string> _audioExtensions;
+    private readonly HashSet<string> _imageExtensions;
 
     public DirectoryScanner()
-{
-    _audioExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        ".mp3", ".flac", ".wav", ".m4a", ".ogg", ".opus", ".wma", ".aac"
-    };
-}
+        _audioExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ".mp3", ".flac", ".wav", ".m4a", ".ogg", ".opus", ".wma", ".aac"
+        };
+
+        _imageExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ".jpg", ".jpeg", ".png", ".tif", ".tiff", ".gif", ".bmp", ".webp", ".heic"
+        };
+    }
+
     public List<FileItem> ScanDirectory(string folderPath)
     {
         if (!Directory.Exists(folderPath))
@@ -56,6 +63,11 @@ public class DirectoryScanner
         if (_audioExtensions.Contains(extension))
         {
             return new MusicFile(filePath);
+        }
+
+        if (_imageExtensions.Contains(extension))
+        {
+            return new ImageFile(filePath);
         }
 
         return new FileItem(filePath);
